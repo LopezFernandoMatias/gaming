@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="es" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Galaxy Craft – Create · Light · Collect</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;600;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <!--link rel="stylesheet" href="./src/style.css" /--><!--En vite importa el css desde el script js. 
+    y hay que tener en cuenta que vite funciona con ES6 y procesa los assets automaticamente por loq ue 
+    hay que agregar modulo al script-->
+
+    <!--
+  ╔══════════════════════════════════════════════════════════╗
+  ║           GALAXY CRAFT – SUPABASE SETUP GUIDE            ║
+  ╠══════════════════════════════════════════════════════════╣
+  ║  1. Create project at https://supabase.com               ║
+  ║  2. Go to Authentication > Providers, enable:            ║
+  ║     • Google  (needs Google Cloud OAuth credentials)     ║
+  ║     • GitHub  (needs GitHub OAuth App credentials)       ║
+  ║     • Discord (needs Discord Application credentials)    ║
+  ║  3. In SQL Editor, run:                                  ║
+  ║     CREATE TABLE subscribers (                           ║
+  ║       id uuid DEFAULT gen_random_uuid() PRIMARY KEY,     ║
+  ║       email text UNIQUE NOT NULL,                        ║
+  ║       lang text DEFAULT 'es',                            ║
+  ║       created_at timestamptz DEFAULT now()               ║
+  ║     );                                                   ║
+  ║     ALTER TABLE subscribers ENABLE ROW LEVEL SECURITY;   ║
+  ║     CREATE POLICY "Anyone can subscribe"                 ║
+  ║       ON subscribers FOR INSERT                          ║
+  ║       WITH CHECK (true);                                 ║
+  ║  4. Go to Settings > API, copy URL and anon key          ║
+  ║  5. Replace SUPABASE_URL and SUPABASE_ANON_KEY below     ║
+  ║  6. In Auth > URL Configuration, add your site URL       ║
+  ║     to "Redirect URLs" (e.g. http://localhost:3000)      ║
+  ╚══════════════════════════════════════════════════════════╝
+  --></head>
+  <body>
+    <!-- ═══ TOP BAR ═══ -->
+    <div class="top-bar">
+      <div class="container">
+        <div class="top-bar-item">
+          <i class="fas fa-truck"></i
+          ><span data-i18n="topbar.shipping">Envíos a todo el mundo</span>
+        </div>
+        <div class="top-bar-item">
+          <i class="fas fa-heart"></i
+          ><span data-i18n="topbar.passion"
+            >Hecho con pasión para verdaderos fans</span
+          >
+        </div>
+        <div class="top-bar-item">
+          <i class="fas fa-hand-sparkles"></i
+          ><span data-i18n="topbar.handmade">Piezas únicas hechas a mano</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ HEADER ═══ -->
+    <header id="main-header">
+      <div class="header-inner">
+        <a href="#" class="logo" aria-label="Galaxy Craft">
+          <div class="logo-icon"></div>
+          <div class="logo-text">
+            <span class="brand">GALAXY<br />CRAFT</span>
+            <span class="tagline">Create · Light · Collect</span>
+          </div>
+        </a>
+
+        <nav class="desktop-nav">
+          <a href="#" class="active" data-i18n="nav.home">Inicio</a>
+          <a href="#tienda" class="nav-dropdown" data-i18n="nav.store"
+            >Tienda</a
+          >
+          <a
+            href="#colecciones"
+            class="nav-dropdown"
+            data-i18n="nav.collections"
+            >Colecciones</a
+          >
+          <a href="#nosotros" data-i18n="nav.about">Sobre Nosotros</a>
+          <a href="#contacto" data-i18n="nav.contact">Contacto</a>
+        </nav>
+
+        <div class="header-actions">
+          <!-- Language Selector -->
+          <div
+            class="lang-selector"
+            id="lang-selector"
+            role="button"
+            aria-haspopup="listbox"
+            tabindex="0"
+          >
+            <i class="fas fa-globe" style="font-size: 13px"></i>
+            <span id="current-lang-display">ES</span>
+            <i class="fas fa-chevron-down" style="font-size: 9px"></i>
+            <div class="lang-dropdown-menu" role="listbox" id="lang-menu">
+              <div class="lang-option active" data-lang="es" role="option">
+                <span class="flag-emoji">🇪🇸</span> Español
+              </div>
+              <div class="lang-option" data-lang="en" role="option">
+                <span class="flag-emoji">🇺🇸</span> English
+              </div>
+              <div class="lang-option" data-lang="fr" role="option">
+                <span class="flag-emoji">🇫🇷</span> Français
+              </div>
+              <div class="lang-option" data-lang="de" role="option">
+                <span class="flag-emoji">🇩🇪</span> Deutsch
+              </div>
+              <div class="lang-option" data-lang="it" role="option">
+                <span class="flag-emoji">🇮🇹</span> Italiano
+              </div>
+              <div class="lang-option" data-lang="pt" role="option">
+                <span class="flag-emoji">🇵🇹</span> Português
+              </div>
+              <div class="lang-option" data-lang="ja" role="option">
+                <span class="flag-emoji">🇯🇵</span> 日本語
+              </div>
+              <div class="lang-option" data-lang="zh" role="option">
+                <span class="flag-emoji">🇨🇳</span> 中文（简体）
+              </div>
+              <div class="lang-option" data-lang="ko" role="option">
+                <span class="flag-emoji">🇰🇷</span> 한국어
+              </div>
+              <div class="lang-option" data-lang="ar" role="option">
+                <span class="flag-emoji">🇸🇦</span> العربية
+              </div>
+            </div>
+          </div>
+
+          <!-- Search -->
+          <i
+            class="fas fa-search header-icon"
+            title="Buscar"
+            tabindex="0"
+            role="button"
+          ></i>
+
+          <!-- Auth -->
+          <button class="btn-auth" id="auth-btn" onclick="openAuthModal()">
+            <i class="fas fa-user"></i>
+            <span data-i18n="auth.login">Entrar</span>
+          </button>
+
+          <!-- User Menu (shown when logged in) -->
+          <div class="user-menu" id="user-menu" style="display: none">
+            <div
+              class="user-avatar-placeholder"
+              id="user-avatar-btn"
+              onclick="toggleUserMenu()"
+            >
+              <span id="user-initial">U</span>
+            </div>
+            <div class="user-dropdown" id="user-dropdown">
+              <div class="user-dropdown-header">
+                <div class="user-dropdown-name" id="user-display-name">
+                  Usuario
+                </div>
+                <div class="user-dropdown-email" id="user-display-email"></div>
+              </div>
+              <div
+                class="user-dropdown-item"
+                onclick="showToast('info', 'Perfil', 'Próximamente disponible')"
+              >
+                <i class="fas fa-user-circle"></i>
+                <span data-i18n="auth.profile">Mi Perfil</span>
+              </div>
+              <div
+                class="user-dropdown-item"
+                onclick="
+                  showToast('info', 'Pedidos', 'Próximamente disponible')
+                "
+              >
+                <i class="fas fa-box"></i>
+                <span data-i18n="auth.orders">Mis Pedidos</span>
+              </div>
+              <div
+                class="user-dropdown-item"
+                onclick="
+                  showToast('info', 'Wishlist', 'Próximamente disponible')
+                "
+              >
+                <i class="fas fa-heart"></i>
+                <span data-i18n="auth.wishlist">Favoritos</span>
+              </div>
+              <div class="user-dropdown-item danger" onclick="handleSignOut()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span data-i18n="auth.logout">Cerrar Sesión</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cart -->
+          <i
+            class="fas fa-shopping-cart header-icon"
+            style="position: relative"
+            title="Carrito"
+            tabindex="0"
+            role="button"
+          >
+            <span class="cart-badge" id="cart-count">0</span>
+          </i>
+
+          <!-- Hamburger -->
+          <div
+            class="hamburger"
+            id="hamburger"
+            onclick="toggleMobileMenu()"
+            aria-label="Menú"
+            role="button"
+            tabindex="0"
+          >
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══ MOBILE NAV ═══ -->
+    <div
+      class="mobile-nav-overlay"
+      id="mobile-overlay"
+      onclick="closeMobileMenu()"
+    ></div>
+    <div class="mobile-nav-drawer" id="mobile-drawer">
+      <div class="mobile-nav-header">
+        <div class="logo">
+          <div class="logo-icon" style="width: 36px; height: 36px"></div>
+          <div class="logo-text">
+            <span class="brand" style="font-size: 16px">GALAXY<br />CRAFT</span>
+          </div>
+        </div>
+        <button class="mobile-nav-close" onclick="closeMobileMenu()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <a href="#" class="mobile-nav-link active" onclick="closeMobileMenu()"
+        ><i class="fas fa-home"></i> <span data-i18n="nav.home">Inicio</span></a
+      >
+      <a href="#tienda" class="mobile-nav-link" onclick="closeMobileMenu()"
+        ><i class="fas fa-store"></i>
+        <span data-i18n="nav.store">Tienda</span></a
+      >
+      <a href="#colecciones" class="mobile-nav-link" onclick="closeMobileMenu()"
+        ><i class="fas fa-layer-group"></i>
+        <span data-i18n="nav.collections">Colecciones</span></a
+      >
+      <a href="#nosotros" class="mobile-nav-link" onclick="closeMobileMenu()"
+        ><i class="fas fa-users"></i>
+        <span data-i18n="nav.about">Sobre Nosotros</span></a
+      >
+      <a href="#contacto" class="mobile-nav-link" onclick="closeMobileMenu()"
+        ><i class="fas fa-envelope"></i>
+        <span data-i18n="nav.contact">Contacto</span></a
+      >
+      <div class="mobile-nav-divider"></div>
+      <a
+        href="#"
+        class="mobile-nav-link"
+        onclick="
+          closeMobileMenu();
+          openAuthModal();
+        "
+        ><i class="fas fa-sign-in-alt"></i>
+        <span data-i18n="auth.login">Entrar / Registro</span></a
+      >
+      <div class="mobile-nav-footer">
+        <!-- Mobile lang picker -->
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <span
+            style="
+              font-size: 11px;
+              color: var(--text-muted);
+              width: 100%;
+              letter-spacing: 0.1em;
+              text-transform: uppercase;
+            "
+            data-i18n="lang.label"
+            >Idioma</span
+          >
+          <div
+            id="mobile-lang-buttons"
+            style="display: flex; flex-wrap: wrap; gap: 6px"
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ AUTH MODAL ═══ -->
+    <div
+      class="modal-overlay"
+      id="auth-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div class="auth-modal">
+        <button
+          class="modal-close"
+          onclick="closeAuthModal()"
+          aria-label="Cerrar"
+        >
+          <i class="fas fa-times"></i>
+        </button>
+        <div class="modal-logo">
+          <div class="modal-logo-icon"></div>
+        </div>
+        <h2 class="modal-title" id="modal-title" data-i18n="auth.modal.title">
+          GALAXY CRAFT
+        </h2>
+        <p class="modal-subtitle" data-i18n="auth.modal.subtitle">
+          Accede o crea tu cuenta para guardar favoritos, gestionar pedidos y
+          más.
+        </p>
+
+        <!-- Google -->
+        <button
+          class="oauth-btn oauth-btn-google"
+          onclick="handleOAuth('google')"
+          id="btn-google"
+        >
+          <div class="provider-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                fill="#4285F4"
+              />
+              <path
+                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                fill="#34A853"
+              />
+              <path
+                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
+                fill="#FBBC05"
+              />
+              <path
+                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                fill="#EA4335"
+              />
+            </svg>
+          </div>
+          <div class="oauth-spinner" id="spinner-google"></div>
+          <span class="oauth-btn-text" data-i18n="auth.google"
+            >Continuar con Google</span
+          >
+          <i
+            class="fas fa-arrow-right"
+            style="font-size: 11px; color: var(--text-muted); margin-left: auto"
+          ></i>
+        </button>
+
+        <!-- GitHub -->
+        <button
+          class="oauth-btn oauth-btn-github"
+          onclick="handleOAuth('github')"
+          id="btn-github"
+        >
+          <div class="provider-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="white"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836a9.59 9.59 0 012.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.579.688.481C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"
+              />
+            </svg>
+          </div>
+          <div class="oauth-spinner" id="spinner-github"></div>
+          <span class="oauth-btn-text" data-i18n="auth.github"
+            >Continuar con GitHub</span
+          >
+          <i
+            class="fas fa-arrow-right"
+            style="font-size: 11px; color: var(--text-muted); margin-left: auto"
+          ></i>
+        </button>
+
+        <!-- Discord -->
+        <button
+          class="oauth-btn oauth-btn-discord"
+          onclick="handleOAuth('discord')"
+          id="btn-discord"
+        >
+          <div class="provider-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="white"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.031.056a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"
+              />
+            </svg>
+          </div>
+          <div class="oauth-spinner" id="spinner-discord"></div>
+          <span class="oauth-btn-text" data-i18n="auth.discord"
+            >Continuar con Discord</span
+          >
+          <i
+            class="fas fa-arrow-right"
+            style="font-size: 11px; color: var(--text-muted); margin-left: auto"
+          ></i>
+        </button>
+
+        <p class="modal-terms" data-i18n="auth.terms">
+          Al continuar, aceptas nuestros <a href="#">Términos de Servicio</a> y
+          <a href="#">Política de Privacidad</a>.
+        </p>
+      </div>
+    </div>
+
+    <!-- ═══ TOAST CONTAINER ═══ -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- ═══ HERO ═══ -->
+    <section class="hero" id="inicio">
+      <div class="hero-bg"></div>
+      <div class="hero-stars"></div>
+
+      <div class="hero-content">
+        <div class="hero-text">
+          <h1>
+            <span class="line1" data-i18n="hero.line1">Da vida a tus</span>
+            <span class="line2" data-i18n="hero.line2">Fandoms</span>
+            <span class="line3" data-i18n="hero.line3">Favoritos</span>
+          </h1>
+          <p data-i18n="hero.subtitle">
+            Cuadros iluminados, figuras 3D y merch exclusivo de tus sagas,
+            animes y películas favoritas.
+          </p>
+          <a href="#tienda" class="btn-primary">
+            <span data-i18n="hero.cta">Explorar Tienda</span>
+            <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-features">
+        <div class="hero-feature">
+          <i class="fas fa-pencil-ruler"></i>
+          <div class="hero-feature-text">
+            <strong data-i18n="hero.f1title">Diseño Exclusivo</strong>
+            <span data-i18n="hero.f1sub">Piezas únicas</span>
+          </div>
+        </div>
+        <div class="hero-feature">
+          <i class="fas fa-hand-sparkles"></i>
+          <div class="hero-feature-text">
+            <strong data-i18n="hero.f2title">Hecho a Mano</strong>
+            <span data-i18n="hero.f2sub">Con amor y detalle</span>
+          </div>
+        </div>
+        <div class="hero-feature">
+          <i class="far fa-lightbulb"></i>
+          <div class="hero-feature-text">
+            <strong data-i18n="hero.f3title">Iluminación LED</strong>
+            <span data-i18n="hero.f3sub">Tecnología y arte</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-dots">
+        <div class="dot"></div>
+        <div class="dot active"></div>
+        <div class="dot"></div>
+      </div>
+    </section>
+
+    <!-- ═══ CATEGORIES ═══ -->
+    <section class="fade-in" id="colecciones">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label" data-i18n="cat.label">
+            Nuestras Categorías
+          </div>
+          <h2 class="section-title" data-i18n="cat.title">
+            Colecciona tu Pasión
+          </h2>
+        </div>
+        <div class="categories-grid">
+          <div class="category-card">
+            <div class="category-img-wrap">
+              <img
+                src="https://i.postimg.cc/hjpKWpcn/aday-Mora-(1).png"
+                alt="Seres Queridos"
+                class="category-img"
+                loading="lazy"
+              />
+            </div>
+            <div class="category-info">
+              <h3 data-i18n="cat.loved">Seres Queridos</h3>
+              <a href="#" class="category-link"
+                ><span data-i18n="cat.explore">Explorar</span>
+                <i class="fas fa-arrow-right"></i
+              ></a>
+            </div>
+          </div>
+          <div class="category-card">
+            <div class="category-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400&h=300&fit=crop"
+                alt="Anime"
+                class="category-img"
+                loading="lazy"
+              />
+            </div>
+            <div class="category-info">
+              <h3 data-i18n="cat.anime">Anime</h3>
+              <a href="#" class="category-link"
+                ><span data-i18n="cat.explore">Explorar</span>
+                <i class="fas fa-arrow-right"></i
+              ></a>
+            </div>
+          </div>
+          <div class="category-card">
+            <div class="category-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?w=400&h=300&fit=crop"
+                alt="Cine"
+                class="category-img"
+                loading="lazy"
+              />
+            </div>
+            <div class="category-info">
+              <h3 data-i18n="cat.cinema">Cine &amp; Series</h3>
+              <a href="#" class="category-link"
+                ><span data-i18n="cat.explore">Explorar</span>
+                <i class="fas fa-arrow-right"></i
+              ></a>
+            </div>
+          </div>
+          <div class="category-card">
+            <div class="category-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400&h=300&fit=crop"
+                alt="Gaming"
+                class="category-img"
+                loading="lazy"
+              />
+            </div>
+            <div class="category-info">
+              <h3 data-i18n="cat.gaming">Gaming</h3>
+              <a href="#" class="category-link"
+                ><span data-i18n="cat.explore">Explorar</span>
+                <i class="fas fa-arrow-right"></i
+              ></a>
+            </div>
+          </div>
+          <div class="category-card">
+            <div class="category-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1608889825205-eebdb9fc5806?w=400&h=400&fit=crop"
+                alt="Merch"
+                class="category-img"
+                loading="lazy"
+              />
+            </div>
+            <div class="category-info">
+              <h3 data-i18n="cat.merch">Merch</h3>
+              <a href="#" class="category-link"
+                ><span data-i18n="cat.explore">Explorar</span>
+                <i class="fas fa-arrow-right"></i
+              ></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ PRODUCTS ═══ -->
+    <section class="products-section fade-in" id="tienda">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label" data-i18n="prod.label">
+            Productos Destacados
+          </div>
+          <h2 class="section-title" data-i18n="prod.title">Lo Más Nuevo</h2>
+        </div>
+        <div class="products-grid">
+          <div class="product-card">
+            <div class="product-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?w=400&h=400&fit=crop"
+                alt="Goku LED"
+                class="product-img"
+                loading="lazy"
+              />
+              <button class="wishlist-btn" aria-label="Favorito">
+                <i class="far fa-heart"></i>
+              </button>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name" data-i18n="prod.p1">
+                Cuadro LED 3D – Goku
+              </h3>
+              <div class="product-bottom">
+                <span class="product-price">€89,99</span>
+                <button class="add-cart-btn" aria-label="Agregar al carrito">
+                  <i class="fas fa-shopping-cart"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="product-card">
+            <div class="product-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=400&h=400&fit=crop"
+                alt="Millennium Falcon"
+                class="product-img"
+                loading="lazy"
+              />
+              <button class="wishlist-btn" aria-label="Favorito">
+                <i class="far fa-heart"></i>
+              </button>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name" data-i18n="prod.p2">
+                Millennium Falcon 3D + LED
+              </h3>
+              <div class="product-bottom">
+                <span class="product-price">€129,99</span>
+                <button class="add-cart-btn" aria-label="Agregar al carrito">
+                  <i class="fas fa-shopping-cart"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="product-card">
+            <div class="product-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1608889825205-eebdb9fc5806?w=400&h=400&fit=crop"
+                alt="Darth Vader"
+                class="product-img"
+                loading="lazy"
+              />
+              <button class="wishlist-btn" aria-label="Favorito">
+                <i class="far fa-heart"></i>
+              </button>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name" data-i18n="prod.p3">
+                Darth Vader LED Bust
+              </h3>
+              <div class="product-bottom">
+                <span class="product-price">€79,99</span>
+                <button class="add-cart-btn" aria-label="Agregar al carrito">
+                  <i class="fas fa-shopping-cart"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="product-card">
+            <div class="product-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1608889476561-6242cfdbf622?w=400&h=400&fit=crop"
+                alt="Stormtrooper"
+                class="product-img"
+                loading="lazy"
+              />
+              <button class="wishlist-btn" aria-label="Favorito">
+                <i class="far fa-heart"></i>
+              </button>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name" data-i18n="prod.p4">
+                Stormtrooper 3D Helmet
+              </h3>
+              <div class="product-bottom">
+                <span class="product-price">€59,99</span>
+                <button class="add-cart-btn" aria-label="Agregar al carrito">
+                  <i class="fas fa-shopping-cart"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="product-card">
+            <div class="product-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1472457897821-70d3819a0e24?w=400&h=400&fit=crop"
+                alt="TIE Fighter"
+                class="product-img"
+                loading="lazy"
+              />
+              <button class="wishlist-btn" aria-label="Favorito">
+                <i class="far fa-heart"></i>
+              </button>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name" data-i18n="prod.p5">
+                TIE Fighter 3D + LED
+              </h3>
+              <div class="product-bottom">
+                <span class="product-price">€99,99</span>
+                <button class="add-cart-btn" aria-label="Agregar al carrito">
+                  <i class="fas fa-shopping-cart"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="text-center">
+          <a href="#" class="btn-outline" data-i18n="prod.viewAll"
+            >Ver Todos los Productos</a
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ FEATURES BAR ═══ -->
+    <section class="features-bar fade-in">
+      <div class="container">
+        <div class="features-grid">
+          <div class="feature-item">
+            <div class="feature-icon"><i class="fas fa-gem"></i></div>
+            <div class="feature-text">
+              <h4 data-i18n="feat.f1h">Piezas Exclusivas</h4>
+              <p data-i18n="feat.f1p">
+                Diseños únicos que no encontrarás en otro lugar.
+              </p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon"><i class="fas fa-cube"></i></div>
+            <div class="feature-text">
+              <h4 data-i18n="feat.f2h">Impresión 3D</h4>
+              <p data-i18n="feat.f2p">
+                Detalles precisos y materiales premium.
+              </p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon"><i class="far fa-lightbulb"></i></div>
+            <div class="feature-text">
+              <h4 data-i18n="feat.f3h">Iluminación LED</h4>
+              <p data-i18n="feat.f3p">
+                Dale vida a tus piezas con tecnología LED.
+              </p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">
+              <i class="fas fa-globe-americas"></i>
+            </div>
+            <div class="feature-text">
+              <h4 data-i18n="feat.f4h">Envíos Mundiales</h4>
+              <p data-i18n="feat.f4p">Llevamos tu pasión a donde estés.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon"><i class="fas fa-gift"></i></div>
+            <div class="feature-text">
+              <h4 data-i18n="feat.f5h">Empaque Premium</h4>
+              <p data-i18n="feat.f5p">
+                Protegemos tu compra como una pieza de colección.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ ABOUT ═══ -->
+    <section class="about-section fade-in" id="nosotros">
+      <div class="container">
+        <div class="about-grid">
+          <div class="about-text">
+            <div class="section-label" data-i18n="about.label">
+              Sobre Nosotros
+            </div>
+            <h2 data-i18n="about.title">Hecho por Fans,<br />Para Fans</h2>
+            <p data-i18n="about.text">
+              En Galaxy Craft creamos piezas únicas que combinan arte,
+              tecnología y pasión. Cada producto está hecho a mano con atención
+              al detalle para que puedas coleccionar momentos inolvidables.
+            </p>
+            <a href="#" class="btn-outline" data-i18n="about.cta"
+              >Conoce Nuestra Historia</a
+            >
+          </div>
+          <div class="about-visual">
+            <div class="about-products-showcase">
+              <div class="showcase-item"><i class="fas fa-rocket"></i></div>
+              <div class="showcase-item"><i class="fas fa-image"></i></div>
+              <div class="showcase-item"><i class="fas fa-mask"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer id="contacto">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="#" class="logo">
+              <div class="logo-icon" style="width: 38px; height: 38px"></div>
+              <div class="logo-text">
+                <span class="brand" style="font-size: 17px"
+                  >GALAXY<br />CRAFT</span
+                >
+                <span class="tagline">Create · Light · Collect</span>
+              </div>
+            </a>
+            <p data-i18n="footer.brand">
+              Creamos piezas únicas para coleccionistas apasionados del universo
+              geek, anime, gaming y ciencia ficción.
+            </p>
+            <div class="social-links">
+              <a href="#" class="social-link" aria-label="Facebook"
+                ><i class="fab fa-facebook-f"></i
+              ></a>
+              <a href="#" class="social-link" aria-label="Instagram"
+                ><i class="fab fa-instagram"></i
+              ></a>
+              <a href="#" class="social-link" aria-label="TikTok"
+                ><i class="fab fa-tiktok"></i
+              ></a>
+              <a href="#" class="social-link" aria-label="YouTube"
+                ><i class="fab fa-youtube"></i
+              ></a>
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <h4 data-i18n="footer.store">Tienda</h4>
+            <ul>
+              <li>
+                <a href="#" data-i18n="footer.allProducts"
+                  >Todos los productos</a
+                >
+              </li>
+              <li><a href="#" data-i18n="footer.new">Novedades</a></li>
+              <li><a href="#" data-i18n="footer.offers">Ofertas</a></li>
+              <li>
+                <a href="#" data-i18n="footer.bestsellers">Más vendidos</a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4 data-i18n="footer.collections">Colecciones</h4>
+            <ul>
+              <li><a href="#">Star Wars</a></li>
+              <li><a href="#" data-i18n="cat.anime">Anime</a></li>
+              <li><a href="#" data-i18n="cat.cinema">Cine &amp; Series</a></li>
+              <li><a href="#" data-i18n="cat.gaming">Gaming</a></li>
+              <li><a href="#" data-i18n="cat.merch">Merch</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4 data-i18n="footer.help">Ayuda</h4>
+            <ul>
+              <li>
+                <a href="#" data-i18n="footer.faq">Preguntas frecuentes</a>
+              </li>
+              <li>
+                <a href="#" data-i18n="footer.shipping"
+                  >Envíos y devoluciones</a
+                >
+              </li>
+              <li>
+                <a href="#" data-i18n="footer.terms">Términos y condiciones</a>
+              </li>
+              <li>
+                <a href="#" data-i18n="footer.privacy"
+                  >Política de privacidad</a
+                >
+              </li>
+              <li><a href="#contacto" data-i18n="nav.contact">Contacto</a></li>
+            </ul>
+          </div>
+
+          <div class="newsletter">
+            <h4 data-i18n="footer.nl.title">Suscríbete y obtén 10% OFF</h4>
+            <p data-i18n="footer.nl.sub">
+              Recibe ofertas exclusivas y novedades.
+            </p>
+            <form
+              class="newsletter-form"
+              id="newsletter-form"
+              onsubmit="handleNewsletter(event)"
+            >
+              <input
+                type="email"
+                id="nl-email"
+                placeholder="Tu correo electrónico"
+                data-i18n-placeholder="footer.nl.placeholder"
+                required
+              />
+              <button type="submit" id="nl-btn" aria-label="Suscribirse">
+                <i class="fas fa-arrow-right" id="nl-icon"></i>
+              </button>
+            </form>
+            <div class="payment-methods">
+              <div class="payment-icon">VISA</div>
+              <div class="payment-icon">
+                <i class="fab fa-cc-mastercard"></i>
+              </div>
+              <div class="payment-icon">PayPal</div>
+              <div class="payment-icon"><i class="fab fa-apple"></i> Pay</div>
+              <div class="payment-icon">G Pay</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p data-i18n="footer.copy">
+            © 2024 Galaxy Craft. Todos los derechos reservados.
+          </p>
+          <p data-i18n="footer.made">
+            Diseñado con <span class="heart">❤</span> para verdaderos fans
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ═══ SCRIPTS ═══ -->
+    <!--script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script-->
+    <script  type="module" src="./src/main.js"></script>
+  </body>
+</html>
